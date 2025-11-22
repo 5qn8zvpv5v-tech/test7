@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>基礎泰語全集 (44子音+32母音)</title>
+    <style>
+        :root {
+            --primary: #6c5ce7; /* 泰國紫 */
+            --secondary: #fdcb6e; /* 金黃色 */
+            --bg: #dfe6e9;
+            --card-front: #ffffff;
+            --card-back: #ffeaa7;
+            --text-main: #2d3436;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Sarabun", sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #a29bfe);
+            color: white;
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; }
+        p.subtitle { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+        .tabs {
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            background: white;
+            padding: 5px;
+            border-radius: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 25px;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(108, 92, 231, 0.4);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            width: 94%;
+            max-width: 1000px;
+            padding-bottom: 80px;
+        }
+
+        /* 卡片設計 */
+        .card {
+            background-color: transparent;
+            width: 100%;
+            height: 200px; /* 卡片高度 */
+            perspective: 1000px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 16px;
+            background-color: var(--card-front);
+        }
+
+        /* 正面樣式 */
+        .card-front {
+            border: 2px solid white;
+        }
+
+        .thai-char {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .thai-name {
+            margin-top: 5px;
+            color: #636e72;
+            font-size: 0.85rem;
+        }
+
+        .tap-hint {
+            margin-top: 15px;
+            font-size: 0.7rem;
+            color: #b2bec3;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 背面樣式 */
+        .card-back {
+            background-color: var(--card-back);
+            transform: rotateY(180deg);
+            border: 2px solid var(--secondary);
+        }
+
+        .example-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .word-thai {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .word-pinyin {
+            font-size: 0.8rem;
+            color: var(--primary);
+            background: rgba(108, 92, 231, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin: 2px 0;
+        }
+
+        .word-meaning {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        /* 播放提示 */
+        .sound-wave {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1rem;
+            color: var(--secondary);
+            opacity: 0;
+            transition: 0.2s;
+        }
+        
+        .card.playing .sound-wave {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🇹🇭 基礎泰語全集</h1>
+    <p class="subtitle">點擊卡片翻頁並發音</p>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="renderCards('consonants')">子音 (44)</button>
+    <button class="tab-btn" onclick="renderCards('vowels')">母音 (32)</button>
+</div>
+
+<div class="grid-container" id="app-grid">
+    <!-- JavaScript 將在此處生成卡片 -->
+</div>
+
+<script>
+    // ==========================================
+    // 1. 完整的 44 個泰語子音資料庫
+    // ==========================================
+    const consonantData = [
+        { char: "ก", name: "Ko Kai", word: "ไก่", meaning: "雞", pinyin: "Gai", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Chicken" },
+        { char: "ข", name: "Kho Khai", word: "ไข่", meaning: "蛋", pinyin: "Khai", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Egg" },
+        { char: "ฃ", name: "Kho Khuad", word: "ขวด", meaning: "瓶子 (廢)", pinyin: "Khuad", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Bottle" },
+        { char: "ค", name: "Kho Khwai", word: "ควาย", meaning: "水牛", pinyin: "Khwai", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Buffalo" },
+        { char: "ฅ", name: "Kho Khon", word: "คน", meaning: "人 (廢)", pinyin: "Khon", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Person" },
+        { char: "ฆ", name: "Kho Ra-khang", word: "ระฆัง", meaning: "大鐘", pinyin: "Ra-khang", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Bell" },
+        { char: "ง", name: "Ngo Ngu", word: "งู", meaning: "蛇", pinyin: "Ngu", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Snake" },
+        { char: "จ", name: "Jo Jaan", word: "จาน", meaning: "盤子", pinyin: "Jaan", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Plate" },
+        { char: "ฉ", name: "Cho Ching", word: "ฉิ่ง", meaning: "鈸", pinyin: "Ching", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Cymbal" },
+        { char: "ช", name: "Cho Chang", word: "ช้าง", meaning: "大象", pinyin: "Chang", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Elephant" },
+        { char: "ซ", name: "So So", word: "โซ่", meaning: "鎖鏈", pinyin: "So", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Chain" },
+        { char: "ฌ", name: "Cho Cho", word: "เฌอ", meaning: "樹 (古)", pinyin: "Choe", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Tree" },
+        { char: "ญ", name: "Yo Ying", word: "หญิง", meaning: "女人", pinyin: "Ying", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Woman" },
+        { char: "ฎ", name: "Do Cha-da", word: "ชฎา", meaning: "尖頂冠", pinyin: "Cha-da", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Crown" },
+        { char: "ฏ", name: "To Pa-tak", word: "ปฏัก", meaning: "長矛", pinyin: "Pa-tak", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Spear" },
+        { char: "ฐ", name: "Tho Than", word: "ฐาน", meaning: "基座", pinyin: "Than", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Base" },
+        { char: "ฑ", name: "Tho Mon-tho", word: "มณโฑ", meaning: "曼陀", pinyin: "Mon-tho", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Character" },
+        { char: "ฒ", name: "Tho Phu-thao", word: "ผู้เฒ่า", meaning: "老人", pinyin: "Phu-thao", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Elder" },
+        { char: "ณ", name: "No Nen", word: "เณร", meaning: "小沙彌", pinyin: "Nen", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Monk" },
+        { char: "ด", name: "Do Dek", word: "เด็ก", meaning: "小孩", pinyin: "Dek", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Child" },
+        { char: "ต", name: "To Tao", word: "เต่า", meaning: "烏龜", pinyin: "Tao", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Turtle" },
+        { char: "ถ", name: "Tho Thung", word: "ถุง", meaning: "袋子", pinyin: "Thung", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Bag" },
+        { char: "ท", name: "Tho Tha-han", word: "ทหาร", meaning: "士兵", pinyin: "Tha-han", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Soldier" },
+        { char: "ธ", name: "Tho Thong", word: "ธง", meaning: "旗子", pinyin: "Thong", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Flag" },
+        { char: "น", name: "No Nu", word: "หนู", meaning: "老鼠", pinyin: "Nu", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Mouse" },
+        { char: "บ", name: "Bo Bai-mai", word: "ใบไม้", meaning: "樹葉", pinyin: "Bai-mai", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Leaf" },
+        { char: "ป", name: "Po Pla", word: "ปลา", meaning: "魚", pinyin: "Pla", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Fish" },
+        { char: "ผ", name: "Pho Phueng", word: "ผึ้ง", meaning: "蜜蜂", pinyin: "Phueng", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Bee" },
+        { char: "ฝ", name: "Fo Fa", word: "ฝา", meaning: "蓋子", pinyin: "Fa", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Lid" },
+        { char: "พ", name: "Pho Phan", word: "พาน", meaning: "托盤", pinyin: "Phan", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Tray" },
+        { char: "ฟ", name: "Fo Fan", word: "ฟัน", meaning: "牙齒", pinyin: "Fan", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Teeth" },
+        { char: "ภ", name: "Pho Sam-phao", word: "สำเภา", meaning: "帆船", pinyin: "Sam-phao", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Sailboat" },
+        { char: "ม", name: "Mo Ma", word: "ม้า", meaning: "馬", pinyin: "Ma", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Horse" },
+        { char: "ย", name: "Yo Yak", word: "ยักษ์", meaning: "巨人", pinyin: "Yak", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Giant" },
+        { char: "ร", name: "Ro Rua", word: "เรือ", meaning: "船", pinyin: "Rua", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Boat" },
+        { char: "ล", name: "Lo Ling", word: "ลิง", meaning: "猴子", pinyin: "Ling", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Monkey" },
+        { char: "ว", name: "Wo Waen", word: "แหวน", meaning: "戒指", pinyin: "Waen", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Ring" },
+        { char: "ศ", name: "So Sa-la", word: "ศาลา", meaning: "涼亭", pinyin: "Sa-la", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Pavilion" },
+        { char: "ษ", name: "So Ru-si", word: "ฤาษี", meaning: "隱士", pinyin: "Ru-si", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Hermit" },
+        { char: "ส", name: "So Sua", word: "เสือ", meaning: "老虎", pinyin: "Sua", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Tiger" },
+        { char: "ห", name: "Ho Hip", word: "หีบ", meaning: "箱子", pinyin: "Hip", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Box" },
+        { char: "ฬ", name: "Lo Chu-la", word: "จุฬา", meaning: "風箏", pinyin: "Chu-la", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Kite" },
+        { char: "อ", name: "O Ang", word: "อ่าง", meaning: "盆子", pinyin: "Ang", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Basin" },
+        { char: "ฮ", name: "Ho Nok-huk", word: "นกฮูก", meaning: "貓頭鷹", pinyin: "Nok-huk", img: "https://placehold.co/100x100/6c5ce7/ffffff?text=Owl" }
+    ];
+
+    // ==========================================
+    // 2. 完整的 32 個泰語母音資料庫
+    // ==========================================
+    const vowelData = [
+        { char: "-ะ", name: "Sara A", word: "มะระ", meaning: "苦瓜", pinyin: "Ma-ra", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=A" },
+        { char: "-า", name: "Sara Aa", word: "ตา", meaning: "眼睛", pinyin: "Taa", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Aa" },
+        { char: "-ิ", name: "Sara I", word: "กะปิ", meaning: "蝦醬", pinyin: "Ka-pi", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=I" },
+        { char: "-ี", name: "Sara Ii", word: "สี", meaning: "顏色", pinyin: "Sii", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ii" },
+        { char: "-ึ", name: "Sara Ue", word: "ตึก", meaning: "樓房", pinyin: "Tuek", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ue" },
+        { char: "-ื", name: "Sara Uue", word: "มือ", meaning: "手", pinyin: "Mue", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Uue" },
+        { char: "-ุ", name: "Sara U", word: "ดุ", meaning: "兇", pinyin: "Du", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=U" },
+        { char: "-ู", name: "Sara Uu", word: "ปู", meaning: "螃蟹", pinyin: "Puu", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Uu" },
+        { char: "เ-ะ", name: "Sara E", word: "เกะกะ", meaning: "礙事", pinyin: "Ke-ka", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=E" },
+        { char: "เ-", name: "Sara Ee", word: "เท", meaning: "倒(水)", pinyin: "Thee", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ee" },
+        { char: "แ-ะ", name: "Sara Ae", word: "แกะ", meaning: "綿羊", pinyin: "Kae", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ae" },
+        { char: "แ-", name: "Sara Aae", word: "แม่", meaning: "媽媽", pinyin: "Mae", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Aae" },
+        { char: "โ-ะ", name: "Sara O", word: "โต๊ะ", meaning: "桌子", pinyin: "To", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=O" },
+        { char: "โ-", name: "Sara Oo", word: "โมโห", meaning: "生氣", pinyin: "Mo-ho", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Oo" },
+        { char: "เ-าะ", name: "Sara Or", word: "เกาะ", meaning: "島嶼", pinyin: "Ko", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Or" },
+        { char: "-อ", name: "Sara Oor", word: "คอ", meaning: "脖子", pinyin: "Kho", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Oor" },
+        { char: "เ-อะ", name: "Sara Oe", word: "เยอะ", meaning: "很多", pinyin: "Yoe", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Oe" },
+        { char: "เ-อ", name: "Sara Ooe", word: "เธอ", meaning: "妳", pinyin: "Thoe", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ooe" },
+        { char: "เ-ียะ", name: "Sara Ia", word: "เปรี้ยะ", meaning: "脆響", pinyin: "Pia", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ia" },
+        { char: "เ-ีย", name: "Sara Iia", word: "เลีย", meaning: "舔", pinyin: "Lia", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Iia" },
+        { char: "เ-ือะ", name: "Sara Uea", word: "เอือะ", meaning: "(語助)", pinyin: "Uea", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Uea" },
+        { char: "เ-ือ", name: "Sara Uuea", word: "เสือ", meaning: "老虎", pinyin: "Suea", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Uuea" },
+        { char: "ัวะ", name: "Sara Ua", word: "ผัวะ", meaning: "啪(聲)", pinyin: "Phua", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ua" },
+        { char: "-ัว", name: "Sara Uua", word: "วัว", meaning: "牛", pinyin: "Wua", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Uua" },
+        { char: "ำ", name: "Sara Am", word: "ทำ", meaning: "做", pinyin: "Tham", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Am" },
+        { char: "ไ-", name: "Sara Ai", word: "ไป", meaning: "去", pinyin: "Pai", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ai" },
+        { char: "ใ-", name: "Sara Ai", word: "ใจ", meaning: "心", pinyin: "Jai", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ai" },
+        { char: "เ-า", name: "Sara Ao", word: "เรา", meaning: "我們", pinyin: "Rao", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Ao" },
+        { char: "ฤ", name: "Rue", word: "ฤดู", meaning: "季節", pinyin: "Rue", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Rue" },
+        { char: "ฤา", name: "Rue (L)", word: "ฤาษี", meaning: "隱士", pinyin: "Rue", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=RueL" },
+        { char: "ฦ", name: "Lue", word: "(廢)", meaning: "-", pinyin: "Lue", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=Lue" },
+        { char: "ฦา", name: "Lue (L)", word: "(廢)", meaning: "-", pinyin: "Lue", img: "https://placehold.co/100x100/fdcb6e/2d3436?text=LueL" },
+    ];
+
+    // ==========================================
+    // 3. 核心功能邏輯
+    // ==========================================
+    const grid = document.getElementById('app-grid');
+    const buttons = document.querySelectorAll('.tab-btn');
+
+    // 語音合成函數
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            // 停止當前正在播放的語音（避免重疊）
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'th-TH'; // 設定語言為泰語
+            utterance.rate = 0.8;     // 語速稍微放慢，適合學習
+            
+            // 錯誤處理
+            utterance.onerror = function(event) {
+                console.log("語音播放錯誤，可能是設備未安裝泰語語音包");
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("抱歉，您的瀏覽器不支援語音合成功能。");
+        }
+    }
+
+    // 建立卡片 HTML
+    function createCard(item) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        
+        // 點擊事件
+        card.onclick = function() {
+            // 切換翻轉 class
+            this.classList.toggle('flipped');
+            
+            // 添加播放動畫
+            this.classList.add('playing');
+            setTimeout(() => this.classList.remove('playing'), 1000);
+
+            // 判斷正反面來決定發音內容
+            if (this.classList.contains('flipped')) {
+                // 背面：唸單字
+                speak(item.word);
+            } else {
+                // 正面：唸字母 + 名字 (例如：Ko Kai)
+                // 注意：有些系統唸單字母會有困難，加上名字可以提高辨識度
+                speak(item.char + " " + item.name); 
+            }
+        };
+
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="sound-wave">🔊</div>
+                    <div class="thai-char">${item.char}</div>
+                    <div class="thai-name">${item.name}</div>
+                    <div class="tap-hint">👆 點擊翻頁發音</div>
+                </div>
+                <div class="card-back">
+                    <div class="sound-wave">🔊</div>
+                    <img src="${item.img}" alt="${item.meaning}" class="example-img" onerror="this.style.display='none'">
+                    <div class="word-thai">${item.word}</div>
+                    <div class="word-pinyin">${item.pinyin}</div>
+                    <div class="word-meaning">${item.meaning}</div>
+                </div>
+            </div>
+        `;
+        return card;
+    }
+
+    // 渲染卡片到畫面上
+    function renderCards(type) {
+        grid.innerHTML = '';
+        
+        // 按鈕狀態切換
+        buttons.forEach(btn => btn.classList.remove('active'));
+        if(type === 'consonants') buttons[0].classList.add('active');
+        else buttons[1].classList.add('active');
+
+        const data = type === 'consonants' ? consonantData : vowelData;
+
+        // 迴圈生成
+        data.forEach(item => {
+            grid.appendChild(createCard(item));
+        });
+    }
+
+    // 程式啟動時，預設載入子音
+    renderCards('consonants');
+
+</script>
+
+</body>
+</html>
